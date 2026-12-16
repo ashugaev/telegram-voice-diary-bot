@@ -1296,21 +1296,21 @@ async def _run_roast(reply_target, chain: list[dict], context, status_message=No
     return True
 
 
-async def _roast_draft(query, context: ContextTypes.DEFAULT_TYPE, draft: dict, status_message=None) -> None:
-    language = draft.get("language") or _message_language(update=query)
+async def _roast_draft(reply_target, context: ContextTypes.DEFAULT_TYPE, draft: dict, status_message=None) -> None:
+    language = draft.get("language") or _message_language(reply_target)
     if not roast.is_configured():
-        await query.message.reply_text(t("roast.unavailable", language))
+        await reply_target.reply_text(t("roast.unavailable", language))
         return
 
     text = (draft.get("text") or "").strip()
     if not text:
-        await query.message.reply_text(t("roast.empty", language))
+        await reply_target.reply_text(t("roast.empty", language))
         return
 
-    status = status_message or await _reply_to_source(query.message, t("roast.status", language))
+    status = status_message or await _reply_to_source(reply_target, t("roast.status", language))
     chain = [{"role": "user", "content": text}]
     await _run_roast(
-        query.message, chain, context, status_message=status,
+        reply_target, chain, context, status_message=status,
         failure_markup=_retry_roast_keyboard(draft["id"], language),
     )
 
@@ -1324,7 +1324,7 @@ async def retry_roast_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         await query.edit_message_text(t("draft.gone", _message_language(update=update)))
         return
     await query.edit_message_text(t("retrying", draft.get("language")))
-    await _roast_draft(query, context, draft, status_message=query.message)
+    await _roast_draft(query.message, context, draft, status_message=query.message)
 
 
 async def retry_voice_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2239,6 +2239,8 @@ async def _create_preview(
         await _save_draft(context, draft)
     except Exception:
         logger.exception("Error autosaving diary note")
+    if text.strip() and roast.is_configured():
+        context.application.create_task(_roast_draft(preview_msg, context, draft))
 
 
 def _callback_payload(update: Update) -> tuple[str, str] | tuple[None, None]:
@@ -2285,7 +2287,7 @@ async def entry_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         state_store.save_draft(draft)
         await _save_draft(context, draft)
     elif action == "roast":
-        await _roast_draft(query, context, draft)
+        await _roast_draft(query.message, context, draft)
     elif action == "cancel":
         await _cancel_draft(query, context, entry_id, draft)
     elif action == "preview_page":

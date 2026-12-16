@@ -514,6 +514,7 @@ class CreatePreviewTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(bot, "format_entry", new=fake_formatter),
             patch.object(bot, "_new_entry_id", return_value="entry-refresh"),
+            patch.object(bot.roast, "is_configured", return_value=False),
             patch.object(bot, "state_store", fake_state_store),
             patch.object(bot, "_update_memory_and_chronology", new=AsyncMock()) as fake_update,
             patch.object(bot, "save_entry", new=AsyncMock(return_value=SAVED)),
@@ -554,6 +555,8 @@ class AutosaveTests(unittest.IsolatedAsyncioTestCase):
             patch.object(bot, "state_store", fake_state_store),
             patch.object(bot, "_update_memory_and_chronology", new=AsyncMock()),
             patch.object(bot, "save_entry", new=save_entry),
+            patch.object(bot.roast, "is_configured", return_value=True),
+            patch.object(bot, "_roast_draft", new=AsyncMock()) as auto_roast,
             patch.object(bot.logger, "exception"),
         ):
             await bot._process_text_record(
@@ -562,6 +565,10 @@ class AutosaveTests(unittest.IsolatedAsyncioTestCase):
                 fake_context,
                 status_message=processing_message,
             )
+        auto_roast.assert_called_once_with(
+            processing_message, fake_context, fake_context.user_data[bot.DRAFTS_KEY]["entry-1"],
+        )
+        self.assertEqual(len(fake_context.application.created_tasks), 2)
         return fake_state_store, fake_context
 
     def _final(self, fake_context):
@@ -2355,7 +2362,10 @@ class RulesCommandTests(unittest.IsolatedAsyncioTestCase):
     async def _run(self, rules):
         reply_text = AsyncMock()
         update = SimpleNamespace(effective_message=SimpleNamespace(reply_text=reply_text))
-        with patch.object(bot.state_store, "get_rules", return_value=rules):
+        with (
+            patch.object(bot.state_store, "get_rules", return_value=rules),
+            patch.object(bot, "_sync_bot_memory", new=AsyncMock()),
+        ):
             await bot.handle_rules(update, SimpleNamespace())
         return reply_text.await_args.args[0]
 
@@ -2391,7 +2401,7 @@ class RoastFlowTests(unittest.IsolatedAsyncioTestCase):
             patch.object(bot, "_sync_memory", new=AsyncMock()),
             patch.object(bot.logger, "exception"),
         ):
-            await bot._roast_draft(query, context, draft)
+            await bot._roast_draft(query.message, context, draft)
             keyboard = fake_bot.edits[-1]["reply_markup"]
             self.assertEqual(keyboard.inline_keyboard[0][0].callback_data, "retry_roast:entry-1")
             await bot.retry_roast_callback(SimpleNamespace(callback_query=query), context)
@@ -2426,7 +2436,7 @@ class RoastFlowTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(bot.state_store, "set_rules") as save_rules, \
                 patch.object(bot, "_sync_memory", new=AsyncMock()) as pulled, \
                 patch.object(bot, "_update_memory_and_chronology", new=AsyncMock()) as fake_update:
-            await bot._roast_draft(query, context, draft)
+            await bot._roast_draft(query.message, context, draft)
 
         # Memory is pulled from Notion before it is read, so a hand-edited page
         # steers the very next roast.
@@ -2462,7 +2472,7 @@ class RoastFlowTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(bot, "_sync_memory", new=AsyncMock()), \
                 patch.object(bot, "_sync_bot_memory", new=AsyncMock()) as self.mirror, \
                 patch.object(bot, "_update_memory_and_chronology", new=AsyncMock()):
-            await bot._roast_draft(query, context, {"id": "e", "text": "entry", "chat_id": 123})
+            await bot._roast_draft(query.message, context, {"id": "e", "text": "entry", "chat_id": 123})
         return fake_bot
 
     async def test_rule_ops_in_a_reply_are_applied_saved_and_announced(self):
@@ -2534,7 +2544,7 @@ class RoastFlowTests(unittest.IsolatedAsyncioTestCase):
         context = SimpleNamespace(bot=FakeRoastBot(), user_data={})
 
         with patch.object(bot.roast, "is_configured", lambda: False):
-            await bot._roast_draft(query, context, {"id": "e", "text": "x", "chat_id": 1})
+            await bot._roast_draft(query.message, context, {"id": "e", "text": "x", "chat_id": 1})
 
         reply_text.assert_awaited_once()
         self.assertIn("ANTHROPIC_API_KEY", reply_text.await_args.args[0])
@@ -2783,7 +2793,7 @@ class RoastFlowTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(bot.state_store, "get_chronology", return_value=_items("2026-09-15 — переехал")), \
                 patch.object(bot, "_sync_memory", new=AsyncMock()), \
                 patch.object(bot, "_update_memory_and_chronology", new=AsyncMock()):
-            await bot._roast_draft(query, context, {"id": "e", "text": "entry", "chat_id": 123})
+            await bot._roast_draft(query.message, context, {"id": "e", "text": "entry", "chat_id": 123})
 
         self.assertEqual(captured, [_items("2026-09-15 — переехал")])
 
@@ -2864,7 +2874,7 @@ class RoastFlowTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(bot.state_store, "get_rules", return_value=[]), \
                 patch.object(bot, "_sync_memory", new=AsyncMock()) as sync_memory, \
                 patch.object(bot, "_update_memory_and_chronology", new=AsyncMock()):
-            await bot._roast_draft(query, context, draft)
+            await bot._roast_draft(query.message, context, draft)
 
         sync_memory.assert_awaited_once()
         # Answer split into 2 chunks: status edit (id 1001) + one new reply (id 1002).

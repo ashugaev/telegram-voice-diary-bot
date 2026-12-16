@@ -44,7 +44,7 @@ The bot has two persistent modes, switchable via the single toggle button at the
 
 ## 🔥 Roast mode (разъёб)
 
-**🔥 Roast** sends the current draft to a high-reasoning model that plays a blunt-but-caring street-bro: honest, on your side, teasing where it helps, never sugar-coating. The take is posted as a new reply — your draft is never modified.
+Each new text or voice entry gets an automatic roast when an AI provider is configured. Tap **🔥 Roast** to request another take. Roast sends the current draft to a high-reasoning model that plays a blunt-but-caring street-bro: honest, on your side, teasing where it helps, never sugar-coating. The take is posted as a new reply — your draft is never modified.
 
 Reply to any roast message to keep the thread going; the bot sends the whole prior chain plus your reply back to the model. Voice replies work too — they're transcribed first and never become a new diary entry. These conversations live in RAM only and are discarded on restart.
 
