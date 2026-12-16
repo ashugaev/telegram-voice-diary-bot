@@ -21,7 +21,7 @@ You'll need a Telegram bot token, an OpenAI API key, and a Notion integration + 
 - **Retry failed voice requests** — use the Retry button on failed diary, Chat, Roast follow-up, draft edit, and `/memory` focus voice messages.
 - **Edit by reply** — reply to the note to change title, text, or tags; the Notion row's title, tags, and body are rewritten (manual Notion body and tag edits are overwritten, `Original Text` stays raw).
 - **Note buttons** — 🔥 Roast, move to another date, open in Notion, or delete from Notion. Retry save and Cancel appear only when saving fails.
-- **🔥 Roast, your personal coach** — an honest take on your entry; reply to it to keep talking and go deeper. Tell it to behave differently and it remembers.
+- **🔥 Roast, your personal coach** — an automatic take on each new diary entry; reply to it to keep talking and go deeper. Tell it to behave differently and it remembers.
 - **Learns you on its own** — builds a private knowledge base about you from every note, no extra input needed, and posts one short note when it learns something or you change a rule.
 - **Summaries** — automatic daily recap and an on-demand weekly report.
 - **Localization** — English (default) and Russian supported; `/start` suggests language selection, switch anytime with `/lang`.
