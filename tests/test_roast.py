@@ -583,8 +583,11 @@ class UnifiedMemoryExtractionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_roast_system_prompt_includes_background_extraction_guidance(self):
         prompt = roast.system_prompt()
-        self.assertIn("Память и хронология автора:", prompt)
-        self.assertIn("автоматически извлекает и сохраняет отдельный фоновый AI-процесс", prompt)
+        self.assertIn(
+            "Факты и датированные события автоматически извлекает и сохраняет "
+            "отдельный фоновый AI-процесс",
+            prompt,
+        )
 
 
 class RulesBlockTests(unittest.TestCase):

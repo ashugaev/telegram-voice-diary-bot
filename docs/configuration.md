@@ -34,7 +34,7 @@ All optional — sensible defaults are used when unset.
 | `OPENAI_PROFILE_MODEL` | Author profile (OpenAI mode) | `OPENAI_SUMMARY_MODEL` |
 | `OPENAI_TTS_MODEL` | OpenAI speech, all chat providers | `gpt-4o-mini-tts` |
 | `OPENAI_TTS_VOICE` | Voice for Roast/Chat audio replies | `cedar` |
-| `OPENAI_ROAST_MODEL` | Roast (OpenAI mode) | `gpt-6.1-sol` |
+| `OPENAI_ROAST_MODEL` | Roast (OpenAI mode) | `gpt-6.3-astra` |
 | `ANTHROPIC_FORMATTER_MODEL` | Formatting (Anthropic mode) | `claude-opus-5` |
 | `ANTHROPIC_SUMMARY_MODEL` | Summaries (Anthropic mode) | `ANTHROPIC_FORMATTER_MODEL` |
 | `ANTHROPIC_PROFILE_MODEL` | Author profile (Anthropic mode) | `ANTHROPIC_SUMMARY_MODEL` |

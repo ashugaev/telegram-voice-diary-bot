@@ -50,17 +50,17 @@ class ConfigValidationTests(unittest.TestCase):
             "ALLOWED_USER_ID": "1",
         }
         cases = (
-            ({}, ("gpt-6.1-sol",) * 4),
+            ({}, ("gpt-6.1-sol",) * 3 + ("gpt-6.3-astra",)),
             ({"OPENAI_FORMATTER_MODEL": "custom-formatter"},
-             ("custom-formatter",) * 3 + ("gpt-6.1-sol",)),
+             ("custom-formatter",) * 3 + ("gpt-6.3-astra",)),
             ({"OPENAI_SUMMARY_MODEL": "custom-summary", "OPENAI_ROAST_MODEL": "custom-roast"},
              ("gpt-6.1-sol", "custom-summary", "custom-summary", "custom-roast")),
             ({"OPENAI_PROFILE_MODEL": "custom-profile"},
-             ("gpt-6.1-sol", "gpt-6.1-sol", "custom-profile", "gpt-6.1-sol")),
+             ("gpt-6.1-sol", "gpt-6.1-sol", "custom-profile", "gpt-6.3-astra")),
             ({name: "" for name in (
                 "OPENAI_FORMATTER_MODEL", "OPENAI_SUMMARY_MODEL",
                 "OPENAI_PROFILE_MODEL", "OPENAI_ROAST_MODEL",
-            )}, ("gpt-6.1-sol",) * 4),
+            )}, ("gpt-6.1-sol",) * 3 + ("gpt-6.3-astra",)),
         )
         for overrides, expected in cases:
             with self.subTest(overrides=overrides):
